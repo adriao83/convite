@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Uma surpresa para você</title>
+<meta property="og:title" content="Uma surpresa para você 🎁">
+<meta property="og:description" content="Toque para abrir o envelope">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Luckiest+Guy&family=Poppins:wght@600;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{background:#050a07;color:#e9fff0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:hidden;
+  background-image:radial-gradient(ellipse at 50% 30%,#0b2a17 0%,#050a07 70%);}
+#rain{position:fixed;inset:0;width:100%;height:100%;opacity:.35;pointer-events:none}
+.stage{position:relative;min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px 16px;gap:18px}
+/* ENVELOPE */
+#envWrap{display:flex;flex-direction:column;align-items:center;gap:20px;transition:opacity .6s,transform .6s}
+#envWrap.gone{opacity:0;transform:scale(.85) translateY(30px);pointer-events:none;position:absolute}
+.hello{font-size:15px;letter-spacing:.14em;text-transform:uppercase;color:#7dffa6;text-align:center}
+.envelope{position:relative;width:min(86vw,360px);aspect-ratio:3/2;cursor:pointer;perspective:900px;
+  filter:drop-shadow(0 18px 30px rgba(0,0,0,.6));animation:float 3s ease-in-out infinite;border:0;background:none}
+@keyframes float{50%{transform:translateY(-8px)}}
+.env-back,.env-front,.env-flap,.letter{position:absolute;left:0;right:0}
+.env-back{top:0;bottom:0;background:#d9c9a0;border-radius:6px}
+.letter{left:6%;right:6%;top:6%;bottom:6%;background:#f6f1e3;border-radius:4px;transition:transform .9s .35s ease}
+.env-front{top:0;bottom:0;border-radius:6px;overflow:hidden;
+  background:
+   linear-gradient(to bottom right,transparent 49.6%,#c9b784 50%) left bottom/50.5% 62% no-repeat,
+   linear-gradient(to bottom left,transparent 49.6%,#c9b784 50%) right bottom/50.5% 62% no-repeat,
+   linear-gradient(#e6d8b0,#e6d8b0);
+  -webkit-mask:none}
+.env-front::after{content:"";position:absolute;inset:0;background:linear-gradient(to top,#d3c08c 0 0) bottom/100% 38% no-repeat}
+.env-flap{top:0;height:56%;background:#cdbb86;clip-path:polygon(0 0,100% 0,50% 100%);transform-origin:top;transition:transform .5s ease,z-index 0s .25s;z-index:3;border-radius:6px 6px 0 0}
+.seal{position:absolute;left:50%;top:50%;width:52px;height:52px;margin:-26px 0 0 -26px;border-radius:50%;z-index:4;
+  background:radial-gradient(circle at 35% 30%,#ff6a5c,#b3150b);color:#fff;display:flex;align-items:center;justify-content:center;
+  font-weight:800;font-size:13px;box-shadow:0 3px 8px rgba(0,0,0,.45);transition:opacity .3s}
+.to{position:absolute;left:0;right:0;bottom:12%;text-align:center;z-index:2;color:#4a3d1c;font-size:13px}
+.to b{display:block;font-size:clamp(16px,5vw,21px);color:#2b2208;margin-top:2px;padding:0 10px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.envelope.open{animation:none}
+.envelope.open .env-flap{transform:rotateX(180deg);z-index:1}
+.envelope.open .seal{opacity:0}
+.envelope.open .letter{transform:translateY(-62%)}
+.tap{font-size:14px;color:#a9d9b8;animation:pulse 1.4s infinite}
+@keyframes pulse{50%{opacity:.35}}
+/* CONVITE */
+#invite{display:none;width:100%;max-width:760px;flex-direction:column;align-items:center;gap:14px;opacity:0;transition:opacity .8s}
+#invite.show{display:flex}
+#invite.vis{opacity:1}
+.greet{text-align:center}
+.greet small{display:block;color:#7dffa6;letter-spacing:.14em;text-transform:uppercase;font-size:12px}
+.greet h1{font-size:clamp(24px,7vw,40px);line-height:1.15;margin-top:6px;color:#fff;text-shadow:0 0 18px rgba(80,255,140,.45);word-break:break-word}
+.card{width:100%;border-radius:14px;overflow:hidden;border:1px solid #1f5a35;box-shadow:0 0 40px rgba(60,255,130,.18);background:#000}
+.card img{display:block;width:100%;height:auto}
+.acts{display:flex;flex-direction:column;gap:10px;width:100%;max-width:420px}
+.acts button{font:inherit;font-weight:700;border:0;border-radius:12px;padding:14px 16px;cursor:pointer;font-size:16px}
+#btnGen,#btnShare{background:#25d366;color:#04210f}
+#btnGen:disabled{opacity:.6;cursor:wait}
+#btnSave{background:#143a25;color:#d6f5e1;border:1px solid #1f5a35}
+.acts small{text-align:center;color:#8fb59d;font-size:12px;line-height:1.4}
+.foot{font-size:14px;color:#cfe9d6;text-align:center;max-width:520px;line-height:1.5}
+</style>
+</head>
+<body>
+<canvas id="rain"></canvas>
+<div class="stage">
+  <div id="envWrap">
+    <div class="hello">Uma surpresa para você</div>
+    <button class="envelope" id="env" aria-label="Abrir convite">
+      <div class="env-back"></div>
+      <div class="letter"></div>
+      <div class="env-front"></div>
+      <div class="env-flap"></div>
+      <div class="seal">ABRA</div>
+      <div class="to">Para<b id="envName"></b></div>
+    </button>
+    <div class="tap" id="tap">toque no envelope para abrir</div>
+  </div>
+
+  <div id="invite">
+    <div class="greet">
+      <small>Convite especial para</small>
+      <h1 id="guest"></h1>
+    </div>
+    <div class="card"><img id="gif" alt="Convite para a defesa pública de TCC 1" width="1000" height="933"></div>
+    <p class="foot" id="foot"></p>
+    <div class="acts">
+      <button id="btnGen" type="button">Gerar meu convite animado</button>
+      <button id="btnShare" type="button" style="display:none">Compartilhar no WhatsApp / Status</button>
+      <button id="btnSave" type="button" style="display:none">Salvar no celular</button>
+      <small id="actMsg">Cria um vídeo do convite com o seu nome (leva uns 10 segundos). Depois é só compartilhar no WhatsApp ou no Status.</small>
+    </div>
+  </div>
+</div>
+<script>
+(function(){
+  var raw="";
+  try{ raw=new URLSearchParams(location.search).get("nome")||""; }catch(e){}
+  var nome=raw.replace(/\s+/g," ").trim().slice(0,60);
+  var show=nome||"Convidado(a)";
+  document.getElementById("envName").textContent=show;
+  document.getElementById("guest").textContent=show;
+  document.getElementById("foot").textContent=(nome?nome+", s":"S")+"ua presença é muito importante neste dia. Conto com você!";
+  document.title="Uma surpresa para "+show;
+
+  // pré-carrega o GIF enquanto a pessoa vê o envelope
+  var pre=new Image(); pre.src="convite.gif";
+
+  var env=document.getElementById("env"),opened=false;
+  env.addEventListener("click",function(){
+    if(opened) return; opened=true;
+    env.classList.add("open");
+    document.getElementById("tap").style.visibility="hidden";
+    setTimeout(function(){
+      document.getElementById("envWrap").classList.add("gone");
+      var inv=document.getElementById("invite");
+      document.getElementById("gif").src="convite.gif";
+      inv.classList.add("show");
+      requestAnimationFrame(function(){requestAnimationFrame(function(){inv.classList.add("vis");});});
+      window.scrollTo(0,0);
+    },1700);
+  });
+
+  // ===== convite personalizado (formato Status 1080x1920) =====
+  var msg=document.getElementById("actMsg");
+  var btnGen=document.getElementById("btnGen"),btnShare=document.getElementById("btnShare"),btnSave=document.getElementById("btnSave");
+  var result=null; // {blob, ext}
+  var W=1080,H=1920,PX=40,PY=640,PW=1000,PH=933;
+  function loadImg(src){return new Promise(function(ok,no){var i=new Image();i.onload=function(){ok(i)};i.onerror=no;i.src=src;});}
+  function fitLines(ctx,text,maxW,font,start,min){
+    var size=start;
+    for(;size>=min;size-=4){ctx.font=font(size);if(ctx.measureText(text).width<=maxW)return {lines:[text],size:size};}
+    var w=text.split(" "),best=null;
+    for(var k=1;k<w.length;k++){
+      var l1=w.slice(0,k).join(" "),l2=w.slice(k).join(" ");
+      var sz=Math.min(start,150);
+      for(;sz>=min;sz-=4){ctx.font=font(sz);if(Math.max(ctx.measureText(l1).width,ctx.measureText(l2).width)<=maxW)break;}
+      if(!best||sz>best.size)best={lines:[l1,l2],size:sz};
+    }
+    return best||{lines:[text],size:min};
+  }
+  // desenha tudo menos o conteúdo do convite (o miolo animado entra depois)
+  function drawBase(x){
+    var fontsReady=(document.fonts&&document.fonts.load)?Promise.all([document.fonts.load('80px "Luckiest Guy"'),document.fonts.load('700 40px Poppins')]).catch(function(){}):Promise.resolve();
+    return fontsReady.then(function(){
+      var g=x.createRadialGradient(W/2,500,100,W/2,700,1300);g.addColorStop(0,"#0f3a20");g.addColorStop(1,"#050a07");
+      x.fillStyle=g;x.fillRect(0,0,W,H);
+      var chars="01ABCDEFGHJKLMNPQRSTUVWXYZ",seed=7;
+      function rnd(){seed=(seed*16807)%2147483647;return seed/2147483647;}
+      x.font="22px monospace";
+      for(var cx=0;cx<W;cx+=26){var len=4+Math.floor(rnd()*22),y0=rnd()*H;
+        for(var j=0;j<len;j++){x.fillStyle="rgba(43,255,122,"+(0.05+0.28*(1-j/len))+")";x.fillText(chars.charAt(Math.floor(rnd()*chars.length)),cx,y0+j*24);}}
+      x.textAlign="center";x.textBaseline="alphabetic";
+      x.fillStyle="#7dffa6";x.font="700 40px Poppins, sans-serif";
+      if("letterSpacing" in x)x.letterSpacing="6px";
+      x.fillText("CONVITE ESPECIAL PARA",W/2,220);
+      if("letterSpacing" in x)x.letterSpacing="0px";
+      var fn=function(s){return s+'px "Luckiest Guy", Poppins, Impact, sans-serif';};
+      var f=fitLines(x,show,960,fn,150,60);
+      x.font=fn(f.size);x.fillStyle="#ffffff";x.shadowColor="rgba(60,255,130,.65)";x.shadowBlur=30;
+      var baseY=(f.lines.length===1)?380:340;
+      f.lines.forEach(function(t,i){x.fillText(t,W/2,baseY+i*(f.size*1.05));});
+      x.shadowBlur=0;
+      x.shadowColor="rgba(60,255,130,.35)";x.shadowBlur=40;x.fillStyle="#000";x.fillRect(PX,PY,PW,PH);x.shadowBlur=0;
+      x.strokeStyle="#1f5a35";x.lineWidth=3;x.strokeRect(PX,PY,PW,PH);
+      x.fillStyle="#e9fff0";x.font="700 38px Poppins, sans-serif";
+      var l1=(nome?nome+", sua":"Sua")+" presença é muito importante";
+      var fsz=38;while(x.measureText(l1).width>1000&&fsz>26){fsz-=2;x.font="700 "+fsz+"px Poppins, sans-serif";}
+      x.fillText(l1,W/2,1730);
+      x.font="700 "+fsz+"px Poppins, sans-serif";
+      x.fillText("neste dia. Conto com você!",W/2,1786);
+      x.fillStyle="#7dffa6";x.font="700 32px Poppins, sans-serif";
+      x.fillText("Defesa pública de TCC 1 · 10/12/2026 · 10:00",W/2,1860);
+    });
+  }
+  function newCanvas(){var c=document.createElement("canvas");c.width=W;c.height=H;return c;}
+  // versão imagem (reserva, caso o aparelho não grave vídeo)
+  function makeStory(){
+    var c=newCanvas(),x=c.getContext("2d");
+    return Promise.all([loadImg("convite_capa.jpg"),drawBase(x)]).then(function(r){
+      x.drawImage(r[0],PX,PY,PW,PH);
+      return new Promise(function(ok,no){c.toBlob(function(b){b?ok({blob:b,ext:"png"}):no(new Error("blob"))},"image/png");});
+    });
+  }
+  // versão vídeo animado
+  function pickMime(){
+    if(!(window.MediaRecorder&&HTMLCanvasElement.prototype.captureStream))return "";
+    var list=["video/mp4;codecs=avc1.640028","video/mp4;codecs=avc1","video/mp4","video/webm;codecs=vp9","video/webm;codecs=vp8","video/webm"];
+    for(var i=0;i<list.length;i++){try{if(MediaRecorder.isTypeSupported(list[i]))return list[i];}catch(e){}}
+    return "";
+  }
+  function makeVideo(onProgress){
+    var mime=pickMime();
+    if(!mime)return Promise.reject(new Error("sem-gravacao"));
+    var c=newCanvas(),x=c.getContext("2d");
+    var v=document.createElement("video");
+    v.muted=true;v.defaultMuted=true;v.playsInline=true;v.loop=true;v.preload="auto";v.setAttribute("playsinline","");
+    v.style.cssText="position:fixed;left:-9999px;top:0;width:2px;height:2px;opacity:0";
+    ["convite_base.mp4|video/mp4","convite_base.webm|video/webm"].forEach(function(t){
+      var p=t.split("|"),s=document.createElement("source");s.src=p[0];s.type=p[1];v.appendChild(s);});
+    document.body.appendChild(v);
+    var cleanup=function(){try{v.pause();}catch(e){}v.remove();};
+    var ready=new Promise(function(ok,no){
+      v.addEventListener("canplaythrough",function(){ok();},{once:true});
+      v.addEventListener("error",function(){no(new Error("video"));},{once:true});
+      v.load();setTimeout(function(){if(v.readyState>=3)ok();},800);
+    });
+    return Promise.all([drawBase(x),ready]).then(function(){
+      return new Promise(function(ok,no){
+        var dur=(isFinite(v.duration)&&v.duration>1?v.duration:10)*1000;
+        var chunks=[],rec;
+        try{rec=new MediaRecorder(c.captureStream(30),{mimeType:mime,videoBitsPerSecond:8000000});}catch(e){cleanup();return no(e);}
+        rec.ondataavailable=function(e){if(e.data&&e.data.size)chunks.push(e.data);};
+        rec.onerror=function(e){cleanup();no(e.error||new Error("rec"));};
+        rec.onstop=function(){cleanup();var type=mime.split(";")[0];var b=new Blob(chunks,{type:type});
+          b.size>10000?ok({blob:b,ext:type==="video/mp4"?"mp4":"webm"}):no(new Error("vazio"));};
+        v.currentTime=0;
+        v.play().then(function(){
+          var t0=performance.now(),stopped=false;
+          rec.start(500);
+          (function frame(){
+            if(stopped)return;
+            x.drawImage(v,PX,PY,PW,PH);
+            var el=performance.now()-t0;
+            if(onProgress)onProgress(Math.min(1,el/dur));
+            if(el>=dur){stopped=true;rec.stop();return;}
+            requestAnimationFrame(frame);
+          })();
+        }).catch(function(e){cleanup();no(e);});
+      });
+    });
+  }
+  function fileName(ext){return "convite-"+(nome?nome.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,""):"tcc")+"."+ext;}
+  function saveResult(){
+    var u=URL.createObjectURL(result.blob),a=document.createElement("a");a.href=u;a.download=fileName(result.ext);
+    document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(u)},4000);
+    msg.textContent="Salvo. Agora abra o WhatsApp, vá em Status e escolha esse arquivo na galeria.";
+  }
+  function ready(res){
+    result=res;
+    btnGen.style.display="none";btnShare.style.display="";btnSave.style.display="";
+    msg.textContent=res.ext==="png"
+      ?"Seu convite com o nome está pronto (imagem). Toque em compartilhar e escolha o WhatsApp."
+      :"Pronto! Toque em compartilhar e escolha o WhatsApp ou o Status.";
+  }
+  btnGen.addEventListener("click",function(){
+    btnGen.disabled=true;msg.textContent="Preparando seu convite... não feche esta página (0%)";
+    makeVideo(function(p){msg.textContent="Preparando seu convite... não feche esta página ("+Math.round(p*100)+"%)";})
+      .then(ready)
+      .catch(function(){
+        msg.textContent="Seu aparelho não grava vídeo aqui, vou gerar uma imagem...";
+        return makeStory().then(ready);
+      })
+      .catch(function(){btnGen.disabled=false;msg.textContent="Não consegui gerar agora. Tente de novo.";});
+  });
+  btnShare.addEventListener("click",function(){
+    if(!result)return;
+    var mt=result.blob.type||(result.ext==="png"?"image/png":"video/"+result.ext);
+    var f=new File([result.blob],fileName(result.ext),{type:mt});
+    if(navigator.canShare&&navigator.canShare({files:[f]})){
+      navigator.share({files:[f]}).catch(function(e){if(!(e&&e.name==="AbortError"))saveResult();});
+    }else saveResult();
+  });
+  btnSave.addEventListener("click",function(){if(result)saveResult();});
+
+  // chuva estilo matrix no fundo
+  var c=document.getElementById("rain"),x=c.getContext("2d"),cols,drops;
+  function size(){c.width=innerWidth;c.height=innerHeight;cols=Math.ceil(c.width/18);drops=[];for(var i=0;i<cols;i++)drops[i]=Math.random()*-40;}
+  size();addEventListener("resize",size);
+  var chars="01ABCDEFGHJKLMNPQRSTUVWXYZ";
+  setInterval(function(){
+    x.fillStyle="rgba(5,10,7,.12)";x.fillRect(0,0,c.width,c.height);
+    x.fillStyle="#2bff7a";x.font="16px monospace";
+    for(var i=0;i<cols;i++){
+      x.fillText(chars.charAt(Math.floor(Math.random()*chars.length)),i*18,drops[i]*18);
+      if(drops[i]*18>c.height&&Math.random()>.975)drops[i]=0;drops[i]++;
+    }
+  },60);
+})();
+</script>
+</body>
+</html>
