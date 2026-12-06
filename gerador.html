@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gerador de convites</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#0b1410;color:#e9fff0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding:20px 16px 60px}
+.wrap{max-width:760px;margin:0 auto}
+h1{font-size:24px;margin:0 0 4px}
+p.sub{color:#9cc8aa;margin:0 0 20px;font-size:14px}
+label{display:block;font-weight:600;margin:16px 0 6px;font-size:14px}
+small{color:#8fb59d;font-weight:400}
+input,textarea{width:100%;background:#102019;color:#e9fff0;border:1px solid #24503a;border-radius:8px;padding:10px 12px;font:inherit}
+textarea{min-height:140px;resize:vertical}
+button{font:inherit;cursor:pointer;border-radius:8px;border:0;padding:9px 14px;font-weight:600}
+.main{background:#22c55e;color:#04210f;margin-top:14px;padding:12px 18px}
+.row{display:flex;flex-direction:column;gap:8px;background:#102019;border:1px solid #1d4430;border-radius:10px;padding:12px;margin-top:10px}
+.row b{font-size:16px}
+.link{font-size:12px;color:#8fb59d;word-break:break-all}
+.btns{display:flex;gap:8px;flex-wrap:wrap}
+.copy{background:#1f3a2b;color:#d6f5e1}
+.wa{background:#25d366;color:#04210f}
+#msg{display:none;color:#7dffa6;font-size:13px;margin-top:8px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Gerador de convites</h1>
+  <p class="sub">Cole os nomes, clique em gerar e envie cada link pelo WhatsApp.</p>
+
+  <label>Endereço do seu convite <small>(o link do GitHub Pages, termina com /)</small></label>
+  <input id="base" placeholder="https://SEUUSUARIO.github.io/convite/" inputmode="url">
+
+  <label>Nomes <small>(um por linha. Se quiser enviar direto para o contato, coloque o telefone depois de ponto e vírgula: Maria Silva; 5597999999999)</small></label>
+  <textarea id="names" placeholder="Maria Silva&#10;João Pereira; 5597999999999&#10;Prof. Carlos"></textarea>
+
+  <label>Mensagem do WhatsApp <small>({nome} e {link} são trocados automaticamente)</small></label>
+  <textarea id="tpl" style="min-height:110px">Olá, {nome}! 💌
+Você recebeu um convite especial para a minha defesa de TCC. Toque no link para abrir o envelope:
+{link}</textarea>
+
+  <button class="main" id="go">Gerar links</button>
+  <div id="msg">Copiado!</div>
+  <div id="out"></div>
+</div>
+<script>
+(function(){
+  var $=function(i){return document.getElementById(i)};
+  try{ var b=localStorage.getItem("convBase"); if(b) $("base").value=b; }catch(e){}
+  function fix(u){u=u.trim(); if(!u) return ""; if(!/^https?:\/\//i.test(u)) u="https://"+u; if(u.slice(-1)!=="/") u+="/"; return u;}
+  function flash(){var m=$("msg");m.style.display="block";setTimeout(function(){m.style.display="none"},1400);}
+  function copy(t){
+    if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(flash,fallback);}
+    else fallback();
+    function fallback(){var a=document.createElement("textarea");a.value=t;document.body.appendChild(a);a.select();try{document.execCommand("copy");flash();}catch(e){}a.remove();}
+  }
+  $("go").addEventListener("click",function(){
+    var base=fix($("base").value);
+    if(!base){alert("Preencha o endereço do convite primeiro.");return;}
+    try{localStorage.setItem("convBase",base);}catch(e){}
+    var out=$("out");out.innerHTML="";
+    $("names").value.split("\n").forEach(function(line){
+      line=line.trim(); if(!line) return;
+      var p=line.split(";"),nome=p[0].trim(),tel=(p[1]||"").replace(/\D/g,"");
+      if(!nome) return;
+      var link=base+"?nome="+encodeURIComponent(nome);
+      var texto=$("tpl").value.split("{nome}").join(nome).split("{link}").join(link);
+      var wa=(tel?"https://wa.me/"+tel:"https://wa.me/")+"?text="+encodeURIComponent(texto);
+      var row=document.createElement("div");row.className="row";
+      var t=document.createElement("b");t.textContent=nome;
+      var l=document.createElement("div");l.className="link";l.textContent=link;
+      var bt=document.createElement("div");bt.className="btns";
+      var c=document.createElement("button");c.className="copy";c.textContent="Copiar link";c.onclick=function(){copy(link)};
+      var c2=document.createElement("button");c2.className="copy";c2.textContent="Copiar mensagem";c2.onclick=function(){copy(texto)};
+      var w=document.createElement("a");w.href=wa;w.target="_blank";w.rel="noopener";
+      var wb=document.createElement("button");wb.className="wa";wb.textContent="Enviar no WhatsApp";w.appendChild(wb);
+      bt.appendChild(c);bt.appendChild(c2);bt.appendChild(w);
+      row.appendChild(t);row.appendChild(l);row.appendChild(bt);out.appendChild(row);
+    });
+  });
+})();
+</script>
+</body>
+</html>
