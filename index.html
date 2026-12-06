@@ -3,9 +3,9 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Convite - Defesa de TCC</title>
-<meta property="og:title" content="Você recebeu um convite">
-<meta property="og:description" content="Defesa pública de TCC 1 - toque para abrir o envelope">
+<title>Uma surpresa para você</title>
+<meta property="og:title" content="Uma surpresa para você 🎁">
+<meta property="og:description" content="Toque para abrir o envelope">
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{height:100%}
@@ -58,13 +58,13 @@ body{background:#050a07;color:#e9fff0;font-family:system-ui,-apple-system,"Segoe
 <canvas id="rain"></canvas>
 <div class="stage">
   <div id="envWrap">
-    <div class="hello">Você recebeu um convite</div>
+    <div class="hello">Uma surpresa para você</div>
     <button class="envelope" id="env" aria-label="Abrir convite">
       <div class="env-back"></div>
       <div class="letter"></div>
       <div class="env-front"></div>
       <div class="env-flap"></div>
-      <div class="seal">TCC</div>
+      <div class="seal">ABRA</div>
       <div class="to">Para<b id="envName"></b></div>
     </button>
     <div class="tap" id="tap">toque no envelope para abrir</div>
@@ -88,7 +88,7 @@ body{background:#050a07;color:#e9fff0;font-family:system-ui,-apple-system,"Segoe
   document.getElementById("envName").textContent=show;
   document.getElementById("guest").textContent=show;
   document.getElementById("foot").textContent=(nome?nome+", s":"S")+"ua presença é muito importante para nós. Esperamos você!";
-  document.title="Convite para "+show;
+  document.title="Uma surpresa para "+show;
 
   // pré-carrega o GIF enquanto a pessoa vê o envelope
   var pre=new Image(); pre.src="convite.gif";
